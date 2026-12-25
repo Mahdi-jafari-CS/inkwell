@@ -1,0 +1,81 @@
+# Full stack on one machine:  docker compose up --build
+# Then open http://localhost:8080  (demo data: docker compose run --rm migrate node seed.mjs)
+
+x-secrets: &secrets
+  DATABASE_URL: postgres://inkwell:inkwell@postgres:5432/inkwell
+  COLLAB_SECRET: ${COLLAB_SECRET:-local-dev-collab-secret-change-me-0123456789}
+
+x-collab: &collab
+  image: ${REGISTRY:-inkwell}/collab:${TAG:-latest}
+  build: { context: ., target: collab }
+  restart: unless-stopped
+  depends_on:
+    migrate: { condition: service_completed_successfully }
+    redis: { condition: service_healthy }
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: inkwell
+      POSTGRES_PASSWORD: inkwell
+      POSTGRES_DB: inkwell
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U inkwell"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      retries: 20
+
+  migrate:
+    image: ${REGISTRY:-inkwell}/migrate:${TAG:-latest}
+    build: { context: ., target: migrate }
+    environment: *secrets
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  collab-1:
+    <<: *collab
+    environment:
+      <<: *secrets
+      REDIS_URL: redis://redis:6379
+      INSTANCE_ID: collab-1
+
+  collab-2:
+    <<: *collab
+    environment:
+      <<: *secrets
+      REDIS_URL: redis://redis:6379
+      INSTANCE_ID: collab-2
+
+  web:
+    image: ${REGISTRY:-inkwell}/web:${TAG:-latest}
+    build: { context: ., target: web }
+    restart: unless-stopped
+    environment:
+      <<: *secrets
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-local-dev-auth-secret-change-me-0123456789}
+      BETTER_AUTH_URL: ${PUBLIC_URL:-http://localhost:8080}
+      COLLAB_PUBLIC_URL: ${COLLAB_PUBLIC_URL:-ws://localhost:8080/collab}
+      AUTH_RATE_LIMIT: ${AUTH_RATE_LIMIT:-on}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports: ["${PORT:-8080}:80"]
+    volumes: ["./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro"]
+    depends_on:
+      web: { condition: service_healthy }
+      collab-1: { condition: service_healthy }
+      collab-2: { condition: service_healthy }
+
+volumes:
+  pgdata:
