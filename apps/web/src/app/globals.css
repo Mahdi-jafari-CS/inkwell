@@ -1,0 +1,87 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  --color-ink-50: #eef4ff;
+  --color-ink-100: #dbe7ff;
+  --color-ink-200: #bfd3fe;
+  --color-ink-500: #3b6cf6;
+  --color-ink-600: #2650e0;
+  --color-ink-700: #1d3fb8;
+  --color-ink-900: #172554;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+}
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  /* Editor syntax colors, all at least 4.5:1 on the editor background */
+  --hl-link: #1d3fb8;
+  --hl-meta: #52525b;
+  --hl-code: #9d174d;
+  --hl-quote: #3f3f46;
+  --hl-keyword: #6d28d9;
+  --hl-string: #047857;
+  --hl-number: #92400e;
+}
+.dark {
+  color-scheme: dark;
+  --hl-link: #93b4fd;
+  --hl-meta: #a1a1aa;
+  --hl-code: #f9a8d4;
+  --hl-quote: #d4d4d8;
+  --hl-keyword: #c4b5fd;
+  --hl-string: #6ee7b7;
+  --hl-number: #fcd34d;
+}
+
+body {
+  @apply bg-white text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100;
+}
+
+:focus-visible {
+  @apply outline-2 outline-offset-2 outline-ink-500;
+}
+
+/* CodeMirror sizing and remote cursor labels */
+.cm-editor {
+  height: 100%;
+  font-size: 15px;
+}
+.cm-editor.cm-focused {
+  outline: none;
+}
+.cm-scroller {
+  font-family: var(--font-mono);
+  line-height: 1.7;
+}
+.cm-content {
+  padding: 24px 0 120px;
+}
+.cm-line {
+  padding: 0 28px;
+}
+.cm-ySelectionInfo {
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 4px 4px 4px 0;
+  opacity: 1 !important;
+  color: white;
+}
+
+.markdown mark {
+  @apply rounded bg-amber-200 px-0.5 dark:bg-amber-500/40 dark:text-white;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
