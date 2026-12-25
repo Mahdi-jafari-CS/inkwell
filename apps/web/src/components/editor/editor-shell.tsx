@@ -73,7 +73,12 @@ export function EditorShell(props: {
           <Presence peers={peers} />
           <div className="mx-2 hidden h-6 w-px bg-zinc-200 sm:block dark:bg-zinc-800" />
           <LayoutSwitch layout={layout} onChange={setLayout} editable={editable} />
-          <Button variant="ghost" size="sm" onClick={() => setDialog("history")} aria-label="Version history">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setDialog("history")}
+            aria-label="Version history"
+          >
             <History className="size-4" aria-hidden />
           </Button>
           <Button variant="ghost" size="sm" onClick={download} aria-label="Download as markdown">
@@ -81,7 +86,12 @@ export function EditorShell(props: {
           </Button>
           {canManage(role) && (
             <>
-              <Button variant="ghost" size="sm" onClick={() => setDialog("delete")} aria-label="Delete document">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setDialog("delete")}
+                aria-label="Delete document"
+              >
                 <Trash2 className="size-4" aria-hidden />
               </Button>
               <Button size="sm" onClick={() => setDialog("share")}>
@@ -99,16 +109,27 @@ export function EditorShell(props: {
         </p>
       )}
       {authError && (
-        <p role="alert" className="border-b border-red-200 bg-red-50 px-4 py-2 text-center text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-100">
+        <p
+          role="alert"
+          className="border-b border-red-200 bg-red-50 px-4 py-2 text-center text-sm text-red-800 dark:border-red-900 dark:bg-red-950 dark:text-red-100"
+        >
           {authError}
         </p>
       )}
 
-      <main id="main" className="grid min-h-0 flex-1" style={{ gridTemplateColumns: layout === "split" ? "1fr 1fr" : "1fr" }}>
+      <main
+        id="main"
+        className="grid min-h-0 flex-1"
+        style={{ gridTemplateColumns: layout === "split" ? "1fr 1fr" : "1fr" }}
+      >
         {layout !== "preview" && (
           <section aria-label="Editor" className="min-h-0 overflow-hidden">
             {collab ? (
-              <CodeMirrorEditor text={collab.text} awareness={collab.provider.awareness!} editable={editable} />
+              <CodeMirrorEditor
+                text={collab.text}
+                awareness={collab.provider.awareness!}
+                editable={editable}
+              />
             ) : (
               <div className="p-7 text-sm text-zinc-500">Loading…</div>
             )}
@@ -117,7 +138,11 @@ export function EditorShell(props: {
         {layout !== "write" && (
           <section
             aria-label="Preview"
-            className={cn("min-h-0 overflow-y-auto", layout === "split" && "border-l border-zinc-200 bg-zinc-50/60 dark:border-zinc-800 dark:bg-zinc-900/40")}
+            className={cn(
+              "min-h-0 overflow-y-auto",
+              layout === "split" &&
+                "border-l border-zinc-200 bg-zinc-50/60 dark:border-zinc-800 dark:bg-zinc-900/40",
+            )}
           >
             <MarkdownPreview source={markdown} />
           </section>
@@ -128,7 +153,9 @@ export function EditorShell(props: {
         <span>
           {words.toLocaleString()} words · {minutes} min read
         </span>
-        <span>Markdown · {role === "owner" ? "Owner" : role === "editor" ? "Editor" : "Viewer"}</span>
+        <span>
+          Markdown · {role === "owner" ? "Owner" : role === "editor" ? "Editor" : "Viewer"}
+        </span>
       </footer>
 
       {collab && (
@@ -144,15 +171,33 @@ export function EditorShell(props: {
       )}
       {canManage(role) && (
         <>
-          <ShareDialog open={dialog === "share"} onClose={() => setDialog(null)} documentId={documentId} publicSlug={props.publicSlug} />
-          <DeleteDialog open={dialog === "delete"} onClose={() => setDialog(null)} documentId={documentId} title={props.title} />
+          <ShareDialog
+            open={dialog === "share"}
+            onClose={() => setDialog(null)}
+            documentId={documentId}
+            publicSlug={props.publicSlug}
+          />
+          <DeleteDialog
+            open={dialog === "delete"}
+            onClose={() => setDialog(null)}
+            documentId={documentId}
+            title={props.title}
+          />
         </>
       )}
     </div>
   )
 }
 
-function TitleInput({ documentId, initial, editable }: { documentId: string; initial: string; editable: boolean }) {
+function TitleInput({
+  documentId,
+  initial,
+  editable,
+}: {
+  documentId: string
+  initial: string
+  editable: boolean
+}) {
   const [value, setValue] = useState(initial)
   const [saved, setSaved] = useState(initial)
   const [, start] = useTransition()
@@ -189,14 +234,26 @@ function TitleInput({ documentId, initial, editable }: { documentId: string; ini
   )
 }
 
-function LayoutSwitch({ layout, onChange, editable }: { layout: Layout; onChange: (l: Layout) => void; editable: boolean }) {
+function LayoutSwitch({
+  layout,
+  onChange,
+  editable,
+}: {
+  layout: Layout
+  onChange: (l: Layout) => void
+  editable: boolean
+}) {
   const options: Array<{ value: Layout; label: string; icon: typeof Eye }> = [
     ...(editable ? [{ value: "write" as const, label: "Write", icon: PenLine }] : []),
     { value: "split", label: "Split view", icon: Columns2 },
     { value: "preview", label: "Preview", icon: Eye },
   ]
   return (
-    <div role="radiogroup" aria-label="Layout" className="hidden rounded-lg border border-zinc-200 p-0.5 sm:flex dark:border-zinc-800">
+    <div
+      role="radiogroup"
+      aria-label="Layout"
+      className="hidden rounded-lg border border-zinc-200 p-0.5 sm:flex dark:border-zinc-800"
+    >
       {options.map(({ value, label, icon: Icon }) => (
         <button
           key={value}
@@ -207,7 +264,9 @@ function LayoutSwitch({ layout, onChange, editable }: { layout: Layout; onChange
           onClick={() => onChange(value)}
           className={cn(
             "rounded-md p-1.5",
-            layout === value ? "bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100" : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100",
+            layout === value
+              ? "bg-zinc-100 text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100"
+              : "text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100",
           )}
         >
           <Icon className="size-4" aria-hidden />
@@ -217,15 +276,34 @@ function LayoutSwitch({ layout, onChange, editable }: { layout: Layout; onChange
   )
 }
 
-function DeleteDialog({ open, onClose, documentId, title }: { open: boolean; onClose: () => void; documentId: string; title: string }) {
+function DeleteDialog({
+  open,
+  onClose,
+  documentId,
+  title,
+}: {
+  open: boolean
+  onClose: () => void
+  documentId: string
+  title: string
+}) {
   const [pending, start] = useTransition()
   return (
-    <Dialog open={open} onClose={onClose} title="Delete this document?" description={`“${title}” and its history will be deleted for everyone. This can't be undone.`}>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      title="Delete this document?"
+      description={`“${title}” and its history will be deleted for everyone. This can't be undone.`}
+    >
       <div className="flex justify-end gap-2">
         <Button variant="secondary" onClick={onClose}>
           Cancel
         </Button>
-        <Button variant="danger" disabled={pending} onClick={() => start(() => deleteDocumentAction(documentId))}>
+        <Button
+          variant="danger"
+          disabled={pending}
+          onClick={() => start(() => deleteDocumentAction(documentId))}
+        >
           Delete document
         </Button>
       </div>

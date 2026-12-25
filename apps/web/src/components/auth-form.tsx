@@ -45,7 +45,11 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
       <Field label="Email" htmlFor="email">
         <Input id="email" name="email" type="email" autoComplete="email" required />
       </Field>
-      <Field label="Password" htmlFor="password" hint={mode === "sign-up" ? "At least 8 characters" : undefined}>
+      <Field
+        label="Password"
+        htmlFor="password"
+        hint={mode === "sign-up" ? "At least 8 characters" : undefined}
+      >
         <Input
           id="password"
           name="password"
@@ -56,7 +60,10 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         />
       </Field>
       {error && (
-        <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800 dark:bg-red-950 dark:text-red-200">
+        <p
+          role="alert"
+          className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800 dark:bg-red-950 dark:text-red-200"
+        >
           {error}
         </p>
       )}
@@ -67,14 +74,20 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         {mode === "sign-up" ? (
           <>
             Already have an account?{" "}
-            <Link className="font-medium text-ink-600 hover:underline dark:text-ink-200" href={`/sign-in?next=${encodeURIComponent(next)}`}>
+            <Link
+              className="font-medium text-ink-600 hover:underline dark:text-ink-200"
+              href={`/sign-in?next=${encodeURIComponent(next)}`}
+            >
               Sign in
             </Link>
           </>
         ) : (
           <>
             New to Inkwell?{" "}
-            <Link className="font-medium text-ink-600 hover:underline dark:text-ink-200" href={`/sign-up?next=${encodeURIComponent(next)}`}>
+            <Link
+              className="font-medium text-ink-600 hover:underline dark:text-ink-200"
+              href={`/sign-up?next=${encodeURIComponent(next)}`}
+            >
               Create an account
             </Link>
           </>

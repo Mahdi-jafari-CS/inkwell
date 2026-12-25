@@ -31,7 +31,9 @@ describe("collab token", () => {
   })
 
   it("rejects garbage", async () => {
-    await expect(verifyCollabToken("not-a-jwt", SECRET)).rejects.toMatchObject({ reason: "invalid" })
+    await expect(verifyCollabToken("not-a-jwt", SECRET)).rejects.toMatchObject({
+      reason: "invalid",
+    })
   })
 
   it("refuses short secrets", async () => {

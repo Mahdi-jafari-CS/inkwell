@@ -27,7 +27,10 @@ const { server } = createCollabServer({
 })
 
 await server.listen()
-logger.info({ port: env.PORT, instance: identifier, redis: Boolean(redisUrl) }, "collab server listening")
+logger.info(
+  { port: env.PORT, instance: identifier, redis: Boolean(redisUrl) },
+  "collab server listening",
+)
 
 let shuttingDown = false
 async function shutdown(signal: string) {

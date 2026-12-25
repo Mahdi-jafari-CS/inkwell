@@ -1,5 +1,12 @@
 import { expect, test } from "@playwright/test"
-import { closeAll, createDocument, editorText, newUser, typeInEditor, waitUntilSaved } from "./helpers"
+import {
+  closeAll,
+  createDocument,
+  editorText,
+  newUser,
+  typeInEditor,
+  waitUntilSaved,
+} from "./helpers"
 
 test("search finds documents by their content", async ({ browser }) => {
   const { page, context } = await newUser(browser, "Search User")

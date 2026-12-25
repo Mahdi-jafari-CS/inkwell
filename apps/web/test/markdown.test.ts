@@ -8,7 +8,11 @@ import { sanitizeSchema } from "@/lib/markdown"
 
 const render = (md: string) =>
   renderToStaticMarkup(
-    createElement(ReactMarkdown, { remarkPlugins: [remarkGfm], rehypePlugins: [[rehypeSanitize, sanitizeSchema]] }, md),
+    createElement(
+      ReactMarkdown,
+      { remarkPlugins: [remarkGfm], rehypePlugins: [[rehypeSanitize, sanitizeSchema]] },
+      md,
+    ),
   )
 
 describe("markdown rendering", () => {

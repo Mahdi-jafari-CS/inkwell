@@ -21,3 +21,28 @@ export function diffSummary(lines: DiffLine[]) {
     removed: lines.filter((l) => l.kind === "removed").length,
   }
 }
+
+export type DisplayLine = DiffLine | { kind: "skipped"; count: number }
+
+/** Hide long runs of unchanged lines, keeping a little context around each change. */
+export function collapseUnchanged(lines: DiffLine[], context = 2): DisplayLine[] {
+  const keep = lines.map((l) => l.kind !== "same")
+  if (!keep.some(Boolean)) return lines
+  const visible = lines.map((_, i) => {
+    for (let j = Math.max(0, i - context); j <= Math.min(lines.length - 1, i + context); j++) {
+      if (keep[j]) return true
+    }
+    return false
+  })
+  const out: DisplayLine[] = []
+  let skipped = 0
+  lines.forEach((line, i) => {
+    if (visible[i]) {
+      if (skipped) out.push({ kind: "skipped", count: skipped })
+      skipped = 0
+      out.push(line)
+    } else skipped++
+  })
+  if (skipped) out.push({ kind: "skipped", count: skipped })
+  return out
+}

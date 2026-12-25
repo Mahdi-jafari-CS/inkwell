@@ -49,7 +49,11 @@ export function useCollab(opts: {
       onAuthenticationFailed: () => setAuthError("You no longer have access to this document."),
     })
     provider.attach()
-    provider.setAwarenessField("user", { name: user.name, color: user.color, colorLight: `${user.color}33` })
+    provider.setAwarenessField("user", {
+      name: user.name,
+      color: user.color,
+      colorLight: `${user.color}33`,
+    })
     // The provider is an external resource owned by this effect; publishing it to state is the point.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setCollab({ doc, text: doc.getText(YTEXT_FIELD), provider, socket, local })
@@ -101,7 +105,13 @@ export function usePeers(provider: HocuspocusProvider | undefined): Peer[] {
       const list: Peer[] = []
       awareness.getStates().forEach((state, clientId) => {
         const u = state.user as { name?: string; color?: string } | undefined
-        if (u?.name) list.push({ clientId, name: u.name, color: u.color ?? "#666", self: clientId === awareness.clientID })
+        if (u?.name)
+          list.push({
+            clientId,
+            name: u.name,
+            color: u.color ?? "#666",
+            self: clientId === awareness.clientID,
+          })
       })
       list.sort((a, b) => Number(b.self) - Number(a.self) || a.name.localeCompare(b.name))
       setPeers(list)
@@ -123,5 +133,9 @@ export function useText(text: Y.Text | undefined): string {
     },
     [text],
   )
-  return useSyncExternalStore(subscribe, () => text?.toString() ?? "", () => "")
+  return useSyncExternalStore(
+    subscribe,
+    () => text?.toString() ?? "",
+    () => "",
+  )
 }

@@ -11,7 +11,9 @@ export type SessionUser = { id: string; name: string; email: string }
 
 /** The signed-in user, or null. Cached per request. */
 export const getUser = cache(async (): Promise<SessionUser | null> => {
-  const session = await auth().api.getSession({ headers: await headers() })
+  // Read headers first: it marks the route as dynamic before any config is needed.
+  const requestHeaders = await headers()
+  const session = await auth().api.getSession({ headers: requestHeaders })
   if (!session) return null
   return { id: session.user.id, name: session.user.name, email: session.user.email }
 })

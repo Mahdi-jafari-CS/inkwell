@@ -9,7 +9,8 @@
   --color-ink-600: #2650e0;
   --color-ink-700: #1d3fb8;
   --color-ink-900: #172554;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
 }
 
@@ -59,9 +60,6 @@ body {
 }
 .cm-content {
   padding: 24px 0 120px;
-}
-.cm-line {
-  padding: 0 28px;
 }
 .cm-ySelectionInfo {
   font-family: var(--font-sans);

@@ -25,7 +25,7 @@ import { fromBase64 } from "@/lib/ydoc"
 
 export type ActionResult<T = undefined> = { ok: true; data: T } | { ok: false; error: string }
 
-const ok = <T,>(data: T): ActionResult<T> => ({ ok: true, data })
+const ok = <T>(data: T): ActionResult<T> => ({ ok: true, data })
 const fail = (error: string): ActionResult<never> => ({ ok: false, error })
 
 const idSchema = z.string().uuid()
@@ -36,7 +36,10 @@ export async function createDocumentAction() {
   redirect(`/docs/${id}`)
 }
 
-export async function renameDocumentAction(documentId: string, title: string): Promise<ActionResult> {
+export async function renameDocumentAction(
+  documentId: string,
+  title: string,
+): Promise<ActionResult> {
   const parsed = titleSchema.safeParse(title)
   if (!parsed.success) return fail(parsed.error.issues[0]!.message)
   await requireRole(idSchema.parse(documentId), "editor")
@@ -74,7 +77,10 @@ export async function shareDocumentAction(
   return ok({ name: invitee.name })
 }
 
-export async function removeMemberAction(documentId: string, userId: string): Promise<ActionResult> {
+export async function removeMemberAction(
+  documentId: string,
+  userId: string,
+): Promise<ActionResult> {
   await requireRole(idSchema.parse(documentId), "owner")
   await removeMember(db(), documentId, z.string().min(1).parse(userId))
   revalidatePath(`/docs/${documentId}`)
@@ -113,7 +119,8 @@ export async function saveVersionAction(
   const { user } = await requireRole(idSchema.parse(documentId), "editor")
   const parsedLabel = versionLabelSchema.safeParse(label)
   if (!parsedLabel.success) return fail("Keep version names under 80 characters")
-  if (stateBase64.length > (MAX_STATE_BYTES * 4) / 3) return fail("This document is too large to snapshot")
+  if (stateBase64.length > (MAX_STATE_BYTES * 4) / 3)
+    return fail("This document is too large to snapshot")
 
   let state: Uint8Array
   const doc = new Y.Doc()
@@ -134,7 +141,10 @@ export async function saveVersionAction(
   return ok(undefined)
 }
 
-export async function getVersionTextAction(documentId: string, versionId: string): Promise<ActionResult<string>> {
+export async function getVersionTextAction(
+  documentId: string,
+  versionId: string,
+): Promise<ActionResult<string>> {
   await requireRole(idSchema.parse(documentId), "viewer")
   const version = await getVersion(db(), documentId, idSchema.parse(versionId))
   if (!version) return fail("That version no longer exists")

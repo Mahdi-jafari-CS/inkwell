@@ -13,7 +13,8 @@ const here = path.dirname(fileURLToPath(import.meta.url))
  * against one Postgres server without stepping on each other.
  */
 export async function createTestDatabase(baseUrl = process.env.DATABASE_URL) {
-  if (!baseUrl) throw new Error("DATABASE_URL must point at a Postgres server for integration tests")
+  if (!baseUrl)
+    throw new Error("DATABASE_URL must point at a Postgres server for integration tests")
   const name = `inkwell_test_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`
   const admin = postgres(baseUrl, { max: 1, onnotice: () => {} })
   await admin.unsafe(`create database "${name}"`)

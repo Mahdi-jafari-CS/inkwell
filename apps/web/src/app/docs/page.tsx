@@ -9,12 +9,16 @@ import { Badge } from "@/components/ui"
 import { buttonClass } from "@/components/ui-classes"
 import { db } from "@/lib/db"
 import { requireUser } from "@/lib/session"
-import { timeAgo } from "@/lib/utils"
+import { plainExcerpt, timeAgo } from "@/lib/utils"
 import { createDocumentAction } from "./actions"
 
 export const metadata: Metadata = { title: "Documents" }
 
-export default async function DocumentsPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+export default async function DocumentsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>
+}) {
   const user = await requireUser()
   const q = searchQuerySchema.catch("").parse((await searchParams).q ?? "")
   const results: Array<DocumentSummary & { snippet?: string }> = q
@@ -28,7 +32,9 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">Documents</h1>
-            <p className="text-sm text-zinc-600 dark:text-zinc-400">Everything you own or that was shared with you.</p>
+            <p className="text-sm text-zinc-600 dark:text-zinc-400">
+              Everything you own or that was shared with you.
+            </p>
           </div>
           <form action={createDocumentAction}>
             <button type="submit" className={buttonClass("primary")}>
@@ -48,7 +54,9 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
             <FileText className="mx-auto mb-3 size-8 text-zinc-400" aria-hidden />
             <p className="font-medium">{q ? `Nothing matches “${q}”` : "No documents yet"}</p>
             <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
-              {q ? "Try fewer or shorter words." : "Create one and invite someone to write with you."}
+              {q
+                ? "Try fewer or shorter words."
+                : "Create one and invite someone to write with you."}
             </p>
           </div>
         ) : (
@@ -63,7 +71,12 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
                     <h2 className="line-clamp-1 font-semibold group-hover:text-ink-700 dark:group-hover:text-ink-200">
                       {doc.title}
                     </h2>
-                    {doc.isPublic && <Globe className="size-4 shrink-0 text-emerald-700 dark:text-emerald-400" aria-label="Public" />}
+                    {doc.isPublic && (
+                      <Globe
+                        className="size-4 shrink-0 text-emerald-700 dark:text-emerald-400"
+                        aria-label="Public"
+                      />
+                    )}
                   </div>
                   {doc.snippet ? (
                     <p
@@ -73,7 +86,7 @@ export default async function DocumentsPage({ searchParams }: { searchParams: Pr
                     />
                   ) : (
                     <p className="line-clamp-3 text-sm text-zinc-600 dark:text-zinc-400">
-                      {doc.excerpt || <span className="italic">Empty document</span>}
+                      {plainExcerpt(doc.excerpt) || <span className="italic">Empty document</span>}
                     </p>
                   )}
                   <div className="mt-auto flex items-center justify-between gap-2 pt-4 text-xs text-zinc-600 dark:text-zinc-400">

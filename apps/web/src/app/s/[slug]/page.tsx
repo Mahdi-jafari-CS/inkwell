@@ -8,7 +8,7 @@ import remarkGfm from "remark-gfm"
 import { Logo } from "@/components/logo"
 import { db } from "@/lib/db"
 import { sanitizeSchema } from "@/lib/markdown"
-import { stats } from "@/lib/utils"
+import { plainExcerpt, stats } from "@/lib/utils"
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const doc = await load((await params).slug)
   return {
     title: doc.title,
-    description: doc.contentText.replace(/[#*_`>\-[\]]/g, "").slice(0, 160),
+    description: plainExcerpt(doc.contentText, 160),
     openGraph: { title: doc.title, type: "article" },
   }
 }
@@ -40,7 +40,10 @@ export default async function PublicDocumentPage({ params }: Props) {
       <header className="border-b border-zinc-200 dark:border-zinc-800">
         <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4">
           <Logo />
-          <Link href="/sign-up" className="text-sm font-medium text-ink-600 hover:underline dark:text-ink-200">
+          <Link
+            href="/sign-up"
+            className="text-sm font-medium text-ink-600 hover:underline dark:text-ink-200"
+          >
             Write your own
           </Link>
         </div>
@@ -48,10 +51,15 @@ export default async function PublicDocumentPage({ params }: Props) {
       <main id="main" className="mx-auto max-w-3xl px-4 py-12">
         <p className="mb-2 text-sm text-zinc-600 dark:text-zinc-400">
           {doc.ownerName} · {minutes} min read · Updated{" "}
-          <time dateTime={doc.updatedAt.toISOString()}>{doc.updatedAt.toLocaleDateString("en", { dateStyle: "medium" })}</time>
+          <time dateTime={doc.updatedAt.toISOString()}>
+            {doc.updatedAt.toLocaleDateString("en", { dateStyle: "medium" })}
+          </time>
         </p>
         <article className="prose prose-zinc max-w-none dark:prose-invert prose-a:text-ink-600 dark:prose-a:text-ink-200 prose-code:before:content-none prose-code:after:content-none">
-          <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[[rehypeSanitize, sanitizeSchema]]}>
+          <ReactMarkdown
+            remarkPlugins={[remarkGfm]}
+            rehypePlugins={[[rehypeSanitize, sanitizeSchema]]}
+          >
             {doc.contentText}
           </ReactMarkdown>
         </article>

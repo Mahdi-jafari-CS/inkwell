@@ -7,10 +7,19 @@ export function Presence({ peers }: { peers: Peer[] }) {
   const shown = peers.slice(0, 5)
   const extra = peers.length - shown.length
   return (
-    <div className="flex items-center" aria-label={`${peers.length} ${peers.length === 1 ? "person" : "people"} here`} role="group">
-      <div className="flex -space-x-2">
+    <div
+      className="flex items-center"
+      aria-label={`${peers.length} ${peers.length === 1 ? "person" : "people"} here`}
+      role="group"
+    >
+      <div className="flex -space-x-1.5">
         {shown.map((p) => (
-          <Avatar key={p.clientId} name={p.name} color={p.color} title={p.self ? `${p.name} (you)` : p.name} />
+          <Avatar
+            key={p.clientId}
+            name={p.name}
+            color={p.color}
+            title={p.self ? `${p.name} (you)` : p.name}
+          />
         ))}
       </div>
       {extra > 0 && <span className="ml-2 text-xs text-zinc-600 dark:text-zinc-400">+{extra}</span>}
@@ -52,7 +61,11 @@ export function ConnectionPill({
         aria-hidden
         className={cn(
           "size-2 rounded-full",
-          state === "offline" ? "bg-amber-500" : state === "connected" && synced ? "bg-emerald-500" : "animate-pulse bg-zinc-400",
+          state === "offline"
+            ? "bg-amber-500"
+            : state === "connected" && synced
+              ? "bg-emerald-500"
+              : "animate-pulse bg-zinc-400",
         )}
       />
       {label}

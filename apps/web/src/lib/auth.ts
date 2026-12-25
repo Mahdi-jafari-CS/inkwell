@@ -19,13 +19,23 @@ function createAuth() {
         verification: schema.verification,
       },
     }),
-    emailAndPassword: { enabled: true, minPasswordLength: 8, maxPasswordLength: 128, autoSignIn: true },
+    emailAndPassword: {
+      enabled: true,
+      minPasswordLength: 8,
+      maxPasswordLength: 128,
+      autoSignIn: true,
+    },
     session: {
       expiresIn: 60 * 60 * 24 * 14,
       updateAge: 60 * 60 * 24,
       cookieCache: { enabled: true, maxAge: 60 },
     },
-    rateLimit: { enabled: process.env.NODE_ENV === "production", window: 60, max: 30 },
+    rateLimit: {
+      enabled:
+        (env().AUTH_RATE_LIMIT ?? (process.env.NODE_ENV === "production" ? "on" : "off")) === "on",
+      window: 60,
+      max: 30,
+    },
     telemetry: { enabled: false },
     plugins: [nextCookies()],
   })

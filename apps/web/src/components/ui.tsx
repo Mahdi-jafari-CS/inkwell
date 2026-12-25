@@ -11,7 +11,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   { variant, size, className, type = "button", ...props },
   ref,
 ) {
-  return <button ref={ref} type={type} className={cn(buttonClass(variant, size), className)} {...props} />
+  return (
+    <button
+      ref={ref}
+      type={type}
+      className={cn(buttonClass(variant, size), className)}
+      {...props}
+    />
+  )
 })
 
 export const Input = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(
@@ -42,14 +49,21 @@ export function Avatar({
   )
 }
 
-export function Badge({ children, tone = "neutral" }: { children: React.ReactNode; tone?: "neutral" | "ink" | "green" }) {
+export function Badge({
+  children,
+  tone = "neutral",
+}: {
+  children: React.ReactNode
+  tone?: "neutral" | "ink" | "green"
+}) {
   return (
     <span
       className={cn(
         "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium",
         tone === "neutral" && "bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300",
         tone === "ink" && "bg-ink-50 text-ink-700 dark:bg-ink-900 dark:text-ink-100",
-        tone === "green" && "bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200",
+        tone === "green" &&
+          "bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200",
       )}
     >
       {children}
@@ -102,7 +116,9 @@ export function Dialog({
               <h2 id="dialog-title" className="text-lg font-semibold">
                 {title}
               </h2>
-              {description && <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{description}</p>}
+              {description && (
+                <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{description}</p>
+              )}
             </div>
             <button
               type="button"

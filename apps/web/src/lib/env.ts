@@ -8,6 +8,8 @@ const schema = z.object({
   COLLAB_SECRET: z.string().min(32),
   /** Public WebSocket address of the collaboration server, read at runtime. */
   COLLAB_PUBLIC_URL: z.string().default("ws://localhost:1234"),
+  /** Throttle auth endpoints per IP. On by default in production; CI turns it off for e2e runs. */
+  AUTH_RATE_LIMIT: z.enum(["on", "off"]).optional(),
 })
 
 let cached: z.infer<typeof schema> | null = null

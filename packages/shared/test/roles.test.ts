@@ -14,7 +14,11 @@ describe("roles", () => {
   })
 
   it("maps capabilities", () => {
-    expect([canView("viewer"), canEdit("viewer"), canManage("viewer")]).toEqual([true, false, false])
+    expect([canView("viewer"), canEdit("viewer"), canManage("viewer")]).toEqual([
+      true,
+      false,
+      false,
+    ])
     expect([canView("editor"), canEdit("editor"), canManage("editor")]).toEqual([true, true, false])
     expect([canView("owner"), canEdit("owner"), canManage("owner")]).toEqual([true, true, true])
   })

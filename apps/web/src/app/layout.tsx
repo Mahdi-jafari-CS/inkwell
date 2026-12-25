@@ -4,7 +4,8 @@ import "./globals.css"
 
 export const metadata: Metadata = {
   title: { default: "Inkwell", template: "%s · Inkwell" },
-  description: "Write markdown together in real time, with live cursors, sharing and version history.",
+  description:
+    "Write markdown together in real time, with live cursors, sharing and version history.",
 }
 
 export const viewport: Viewport = {

@@ -9,7 +9,11 @@ import { toPrefixQuery } from "./search"
 /* ------------------------------------------------------------------ */
 
 /** The caller's role on a document, or null when they have no access. */
-export async function getRole(db: Database, documentId: string, userId: string): Promise<Role | null> {
+export async function getRole(
+  db: Database,
+  documentId: string,
+  userId: string,
+): Promise<Role | null> {
   const rows = await db
     .select({ ownerId: documents.ownerId, memberRole: documentMembers.role })
     .from(documents)
@@ -76,7 +80,11 @@ export async function listDocuments(db: Database, userId: string): Promise<Docum
 export type SearchHit = DocumentSummary & { snippet: string; rank: number }
 
 /** Full-text search across every document the user can read, best match first. */
-export async function searchDocuments(db: Database, userId: string, input: string): Promise<SearchHit[]> {
+export async function searchDocuments(
+  db: Database,
+  userId: string,
+  input: string,
+): Promise<SearchHit[]> {
   const query = toPrefixQuery(input)
   if (!query) return []
   const tsq = sql`to_tsquery('simple', ${query})`
@@ -122,7 +130,10 @@ export async function searchDocuments(db: Database, userId: string, input: strin
 }
 
 export async function createDocument(db: Database, ownerId: string, title = "Untitled") {
-  const [doc] = await db.insert(documents).values({ ownerId, title }).returning({ id: documents.id })
+  const [doc] = await db
+    .insert(documents)
+    .values({ ownerId, title })
+    .returning({ id: documents.id })
   return doc!
 }
 
@@ -190,10 +201,7 @@ export async function storeYDoc(
   state: Uint8Array,
   contentText: string,
 ) {
-  await db
-    .update(documents)
-    .set({ ydoc: state, contentText })
-    .where(eq(documents.id, documentId))
+  await db.update(documents).set({ ydoc: state, contentText }).where(eq(documents.id, documentId))
 }
 
 /* ------------------------------------------------------------------ */
@@ -223,11 +231,19 @@ export async function findUserByEmail(db: Database, email: string) {
   return rows[0] ?? null
 }
 
-export async function upsertMember(db: Database, documentId: string, userId: string, role: MemberRole) {
+export async function upsertMember(
+  db: Database,
+  documentId: string,
+  userId: string,
+  role: MemberRole,
+) {
   await db
     .insert(documentMembers)
     .values({ documentId, userId, role })
-    .onConflictDoUpdate({ target: [documentMembers.documentId, documentMembers.userId], set: { role } })
+    .onConflictDoUpdate({
+      target: [documentMembers.documentId, documentMembers.userId],
+      set: { role },
+    })
 }
 
 export async function removeMember(db: Database, documentId: string, userId: string) {
@@ -293,7 +309,9 @@ export async function maybeAutoVersion(
     if (last && last.contentText === contentText) return false
     if (!last && contentText.trim() === "") return false
 
-    await tx.insert(documentVersions).values({ documentId, ydoc, contentText, kind: "auto", createdAt: now })
+    await tx
+      .insert(documentVersions)
+      .values({ documentId, ydoc, contentText, kind: "auto", createdAt: now })
 
     const stale = await tx
       .select({ id: documentVersions.id })

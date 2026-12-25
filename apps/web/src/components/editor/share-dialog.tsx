@@ -33,7 +33,8 @@ export function ShareDialog({
     if (open) void getSharingAction(documentId).then(setMembers)
   }, [open, documentId])
 
-  const publicUrl = slug && typeof window !== "undefined" ? `${window.location.origin}/s/${slug}` : null
+  const publicUrl =
+    slug && typeof window !== "undefined" ? `${window.location.origin}/s/${slug}` : null
 
   function invite(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -52,12 +53,23 @@ export function ShareDialog({
   }
 
   return (
-    <Dialog open={open} onClose={onClose} title="Share document" description="Invite people by email or publish a read-only link.">
+    <Dialog
+      open={open}
+      onClose={onClose}
+      title="Share document"
+      description="Invite people by email or publish a read-only link."
+    >
       <form onSubmit={invite} className="flex flex-col gap-2 sm:flex-row">
         <label htmlFor="share-email" className="sr-only">
           Email address
         </label>
-        <Input id="share-email" name="email" type="email" placeholder="teammate@company.com" required />
+        <Input
+          id="share-email"
+          name="email"
+          type="email"
+          placeholder="teammate@company.com"
+          required
+        />
         <label htmlFor="share-role" className="sr-only">
           Role
         </label>
@@ -81,9 +93,14 @@ export function ShareDialog({
       )}
 
       <h3 className="mb-2 mt-6 text-sm font-medium">People with access</h3>
-      <ul className="divide-y divide-zinc-200 rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800" aria-busy={members === null}>
+      <ul
+        className="divide-y divide-zinc-200 rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800"
+        aria-busy={members === null}
+      >
         {members === null && <li className="p-3 text-sm text-zinc-500">Loading…</li>}
-        {members?.length === 0 && <li className="p-3 text-sm text-zinc-600 dark:text-zinc-400">Only you so far.</li>}
+        {members?.length === 0 && (
+          <li className="p-3 text-sm text-zinc-600 dark:text-zinc-400">Only you so far.</li>
+        )}
         {members?.map((m) => (
           <li key={m.userId} className="flex items-center justify-between gap-3 p-3">
             <div className="min-w-0">
@@ -91,7 +108,9 @@ export function ShareDialog({
               <p className="truncate text-xs text-zinc-600 dark:text-zinc-400">{m.email}</p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-xs text-zinc-600 dark:text-zinc-400">{m.role === "editor" ? "Can edit" : "Can view"}</span>
+              <span className="text-xs text-zinc-600 dark:text-zinc-400">
+                {m.role === "editor" ? "Can edit" : "Can view"}
+              </span>
               <button
                 type="button"
                 className="rounded-md p-1.5 text-zinc-500 hover:bg-zinc-100 hover:text-red-700 dark:hover:bg-zinc-800"
@@ -118,7 +137,9 @@ export function ShareDialog({
               <p id="public-label" className="text-sm font-medium">
                 Public link
               </p>
-              <p className="text-xs text-zinc-600 dark:text-zinc-400">Anyone with the link can read it.</p>
+              <p className="text-xs text-zinc-600 dark:text-zinc-400">
+                Anyone with the link can read it.
+              </p>
             </div>
           </div>
           <button
@@ -135,12 +156,19 @@ export function ShareDialog({
             }
             className={`relative h-6 w-11 rounded-full transition ${slug ? "bg-ink-600" : "bg-zinc-300 dark:bg-zinc-700"}`}
           >
-            <span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition ${slug ? "left-5.5" : "left-0.5"}`} />
+            <span
+              className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition ${slug ? "left-5.5" : "left-0.5"}`}
+            />
           </button>
         </div>
         {publicUrl && (
           <div className="mt-3 flex gap-2">
-            <Input readOnly value={publicUrl} aria-label="Public link" onFocus={(e) => e.currentTarget.select()} />
+            <Input
+              readOnly
+              value={publicUrl}
+              aria-label="Public link"
+              onFocus={(e) => e.currentTarget.select()}
+            />
             <Button
               variant="secondary"
               aria-label="Copy link"
@@ -150,7 +178,11 @@ export function ShareDialog({
                 setTimeout(() => setCopied(false), 1500)
               }}
             >
-              {copied ? <Check className="size-4" aria-hidden /> : <Copy className="size-4" aria-hidden />}
+              {copied ? (
+                <Check className="size-4" aria-hidden />
+              ) : (
+                <Copy className="size-4" aria-hidden />
+              )}
             </Button>
           </div>
         )}

@@ -25,7 +25,11 @@ export function SearchBox({ initial }: { initial: string }) {
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       const target = e.target as HTMLElement
-      if (e.key === "/" && !["INPUT", "TEXTAREA"].includes(target.tagName) && !target.isContentEditable) {
+      if (
+        e.key === "/" &&
+        !["INPUT", "TEXTAREA"].includes(target.tagName) &&
+        !target.isContentEditable
+      ) {
         e.preventDefault()
         ref.current?.focus()
       }
@@ -36,7 +40,10 @@ export function SearchBox({ initial }: { initial: string }) {
 
   return (
     <div className="relative max-w-xl">
-      <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-500" aria-hidden />
+      <Search
+        className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-500"
+        aria-hidden
+      />
       <label htmlFor="search" className="sr-only">
         Search documents
       </label>

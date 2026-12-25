@@ -30,3 +30,17 @@ export function stats(markdown: string) {
     .filter(Boolean).length
   return { words, minutes: Math.max(1, Math.round(words / 220)) }
 }
+
+/** A plain-text preview of markdown for cards and descriptions. */
+export function plainExcerpt(markdown: string, max = 180): string {
+  const text = markdown
+    .replace(/```[\s\S]*?(```|$)/g, " ")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+    .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/^\s{0,3}(#{1,6}|>|[-*+]|\d+\.)\s+(\[[ xX]\]\s+)?/gm, "")
+    .replace(/[*_`~|]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+  return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text
+}

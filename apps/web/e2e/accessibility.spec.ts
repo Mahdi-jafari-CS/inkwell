@@ -3,9 +3,17 @@ import { expect, test, type Page } from "@playwright/test"
 import { closeAll, createDocument, newUser, typeInEditor, waitUntilSaved } from "./helpers"
 
 async function expectNoSeriousViolations(page: Page) {
-  const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()
-  const serious = results.violations.filter((v) => v.impact === "serious" || v.impact === "critical")
-  expect(serious.map((v) => `${v.id}: ${v.help} -> ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([])
+  const results = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+    .analyze()
+  const serious = results.violations.filter(
+    (v) => v.impact === "serious" || v.impact === "critical",
+  )
+  expect(
+    serious.map(
+      (v) => `${v.id}: ${v.help} -> ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`,
+    ),
+  ).toEqual([])
 }
 
 for (const theme of ["light", "dark"] as const) {

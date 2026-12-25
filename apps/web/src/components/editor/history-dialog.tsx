@@ -5,7 +5,7 @@ import { toast } from "sonner"
 import * as Y from "yjs"
 import { Badge, Button, Dialog, Input } from "../ui"
 import { getVersionTextAction, listVersionsAction, saveVersionAction } from "@/app/docs/actions"
-import { diffSummary, lineDiff } from "@/lib/diff"
+import { collapseUnchanged, diffSummary, lineDiff } from "@/lib/diff"
 import { cn, timeAgo } from "@/lib/utils"
 import { replaceText, toBase64 } from "@/lib/ydoc"
 
@@ -51,8 +51,12 @@ export function HistoryDialog({
 
   const selectedText = selected ? (texts[selected] ?? null) : null
 
-  const diff = useMemo(() => (selectedText === null ? null : lineDiff(selectedText, current)), [selectedText, current])
-  const summary = diff ? diffSummary(diff) : null
+  const fullDiff = useMemo(
+    () => (selectedText === null ? null : lineDiff(selectedText, current)),
+    [selectedText, current],
+  )
+  const summary = fullDiff ? diffSummary(fullDiff) : null
+  const diff = fullDiff ? collapseUnchanged(fullDiff) : null
 
   function save() {
     start(async () => {
@@ -75,7 +79,13 @@ export function HistoryDialog({
   }
 
   return (
-    <Dialog open={open} onClose={onClose} title="Version history" description="Compare a past version with the current text." wide>
+    <Dialog
+      open={open}
+      onClose={onClose}
+      title="Version history"
+      description="Compare a past version with the current text."
+      wide
+    >
       {canEdit && (
         <form
           className="mb-4 flex gap-2"
@@ -94,7 +104,12 @@ export function HistoryDialog({
             placeholder="Name this version (optional)"
             maxLength={80}
           />
-          <Button type="submit" variant="secondary" disabled={pending}>
+          <Button
+            type="submit"
+            variant="secondary"
+            disabled={pending}
+            className="shrink-0 whitespace-nowrap"
+          >
             <Bookmark className="size-4" aria-hidden /> Save version
           </Button>
         </form>
@@ -103,7 +118,9 @@ export function HistoryDialog({
         <ul className="max-h-96 space-y-1 overflow-y-auto" aria-label="Versions">
           {versions === null && <li className="text-sm text-zinc-500">Loading…</li>}
           {versions?.length === 0 && (
-            <li className="text-sm text-zinc-600 dark:text-zinc-400">No versions yet. Inkwell takes one automatically every 10 minutes while you write.</li>
+            <li className="text-sm text-zinc-600 dark:text-zinc-400">
+              No versions yet. Inkwell takes one automatically every 10 minutes while you write.
+            </li>
           )}
           {versions?.map((v) => (
             <li key={v.id}>
@@ -113,12 +130,20 @@ export function HistoryDialog({
                 aria-current={selected === v.id}
                 className={cn(
                   "w-full rounded-lg px-3 py-2 text-left text-sm",
-                  selected === v.id ? "bg-ink-50 dark:bg-ink-900" : "hover:bg-zinc-100 dark:hover:bg-zinc-800",
+                  selected === v.id
+                    ? "bg-ink-50 dark:bg-ink-900"
+                    : "hover:bg-zinc-100 dark:hover:bg-zinc-800",
                 )}
               >
                 <span className="flex items-center gap-2 font-medium">
-                  {v.kind === "manual" ? <Bookmark className="size-3.5" aria-hidden /> : <Clock className="size-3.5" aria-hidden />}
-                  <span className="truncate">{v.label ?? (v.kind === "auto" ? "Autosave" : "Saved version")}</span>
+                  {v.kind === "manual" ? (
+                    <Bookmark className="size-3.5" aria-hidden />
+                  ) : (
+                    <Clock className="size-3.5" aria-hidden />
+                  )}
+                  <span className="truncate">
+                    {v.label ?? (v.kind === "auto" ? "Autosave" : "Saved version")}
+                  </span>
                 </span>
                 <span className="text-xs text-zinc-600 dark:text-zinc-400">
                   {timeAgo(v.createdAt)}
@@ -135,7 +160,9 @@ export function HistoryDialog({
                 <>
                   <Badge tone="green">+{summary.added}</Badge>
                   <Badge>−{summary.removed}</Badge>
-                  <span className="text-zinc-600 dark:text-zinc-400">lines changed since this version</span>
+                  <span className="text-zinc-600 dark:text-zinc-400">
+                    lines changed since this version
+                  </span>
                 </>
               )}
             </span>
@@ -145,26 +172,46 @@ export function HistoryDialog({
               </Button>
             )}
           </div>
-          <pre className="max-h-80 overflow-auto p-3 font-mono text-xs leading-5" data-testid="diff">
+          <pre
+            className="max-h-80 overflow-auto p-3 font-mono text-xs leading-5"
+            data-testid="diff"
+          >
             {diff === null ? (
               <span className="text-zinc-500">{selected ? "Loading…" : "Pick a version."}</span>
             ) : (
-              diff.map((line, i) => (
-                <div
-                  key={i}
-                  className={cn(
-                    "whitespace-pre-wrap px-1",
-                    line.kind === "added" && "bg-emerald-50 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100",
-                    line.kind === "removed" && "bg-red-50 text-red-900 line-through dark:bg-red-950 dark:text-red-100",
-                  )}
-                >
-                  <span aria-hidden className="mr-2 select-none text-zinc-400">
-                    {line.kind === "added" ? "+" : line.kind === "removed" ? "−" : " "}
-                  </span>
-                  <span className="sr-only">{line.kind === "added" ? "Added: " : line.kind === "removed" ? "Removed: " : ""}</span>
-                  {line.text || " "}
-                </div>
-              ))
+              diff.map((line, i) =>
+                line.kind === "skipped" ? (
+                  <div
+                    key={i}
+                    className="my-1 select-none rounded bg-zinc-100 px-2 py-0.5 text-center text-zinc-500 dark:bg-zinc-800"
+                  >
+                    {line.count} unchanged {line.count === 1 ? "line" : "lines"}
+                  </div>
+                ) : (
+                  <div
+                    key={i}
+                    className={cn(
+                      "whitespace-pre-wrap px-1",
+                      line.kind === "added" &&
+                        "bg-emerald-50 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100",
+                      line.kind === "removed" &&
+                        "bg-red-50 text-red-900 line-through dark:bg-red-950 dark:text-red-100",
+                    )}
+                  >
+                    <span aria-hidden className="mr-2 select-none text-zinc-400">
+                      {line.kind === "added" ? "+" : line.kind === "removed" ? "−" : " "}
+                    </span>
+                    <span className="sr-only">
+                      {line.kind === "added"
+                        ? "Added: "
+                        : line.kind === "removed"
+                          ? "Removed: "
+                          : ""}
+                    </span>
+                    {line.text || " "}
+                  </div>
+                ),
+              )
             )}
           </pre>
         </div>

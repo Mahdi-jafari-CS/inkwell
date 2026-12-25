@@ -20,7 +20,11 @@ async function startServer(extra: { redisId?: string } = {}) {
     debounce: 50,
     maxDebounce: 200,
     redis: extra.redisId
-      ? { host: process.env.REDIS_HOST ?? "127.0.0.1", port: Number(process.env.REDIS_PORT ?? 6379), identifier: extra.redisId }
+      ? {
+          host: process.env.REDIS_HOST ?? "127.0.0.1",
+          port: Number(process.env.REDIS_PORT ?? 6379),
+          identifier: extra.redisId,
+        }
       : undefined,
   })
   await server.listen()
@@ -37,9 +41,7 @@ beforeAll(async () => {
   const t = await createTestDatabase()
   db = t.db
   drop = t.drop
-  await db.insert(schema.user).values([
-    { id: "owner", name: "Owner", email: "owner@example.com" },
-  ])
+  await db.insert(schema.user).values([{ id: "owner", name: "Owner", email: "owner@example.com" }])
   const server = await startServer()
   port = server.address.port
 })
@@ -71,7 +73,13 @@ describe("authentication", () => {
   })
 
   it("rejects document names that are not ids", async () => {
-    const c = track(connect(port, "../etc/passwd", await token("6f1c1a62-8d0e-4c47-9a3e-3d6b9a2f7a10", "owner", "owner")))
+    const c = track(
+      connect(
+        port,
+        "../etc/passwd",
+        await token("6f1c1a62-8d0e-4c47-9a3e-3d6b9a2f7a10", "owner", "owner"),
+      ),
+    )
     await expect(c.authError).resolves.toBe("permission-denied")
   })
 })

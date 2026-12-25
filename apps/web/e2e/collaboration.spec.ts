@@ -1,5 +1,13 @@
 import { expect, test } from "@playwright/test"
-import { closeAll, createDocument, editorText, newUser, share, typeInEditor, waitUntilSaved } from "./helpers"
+import {
+  closeAll,
+  createDocument,
+  editorText,
+  newUser,
+  share,
+  typeInEditor,
+  waitUntilSaved,
+} from "./helpers"
 
 test("two people edit the same document in real time", async ({ browser }) => {
   const ada = await newUser(browser, "Ada Lovelace")
@@ -7,7 +15,9 @@ test("two people edit the same document in real time", async ({ browser }) => {
 
   const id = await createDocument(ada.page, "Launch plan")
   await typeInEditor(ada.page, "# Launch plan\n\nShip on Friday.")
-  await expect(ada.page.getByTestId("preview").getByRole("heading", { name: "Launch plan" })).toBeVisible()
+  await expect(
+    ada.page.getByTestId("preview").getByRole("heading", { name: "Launch plan" }),
+  ).toBeVisible()
 
   await share(ada.page, grace.email, "editor")
 
@@ -24,13 +34,19 @@ test("two people edit the same document in real time", async ({ browser }) => {
   await expect(ada.page.locator(".cm-ySelectionInfo", { hasText: "Grace Hopper" })).toBeAttached()
 
   // Simultaneous edits in different places merge, and both sides converge.
-  await Promise.all([typeInEditor(ada.page, "Draft: ", "start"), typeInEditor(grace.page, "\n\nOwner: Grace")])
+  await Promise.all([
+    typeInEditor(ada.page, "Draft: ", "start"),
+    typeInEditor(grace.page, "\n\nOwner: Grace"),
+  ])
   await waitUntilSaved(ada.page)
   await waitUntilSaved(grace.page)
   await expect
     .poll(async () => {
       // Compare the rendered previews: the editor DOM also holds remote cursor labels.
-      const [a, g] = [await ada.page.getByTestId("preview").innerText(), await grace.page.getByTestId("preview").innerText()]
+      const [a, g] = [
+        await ada.page.getByTestId("preview").innerText(),
+        await grace.page.getByTestId("preview").innerText(),
+      ]
       return a === g && a.includes("Draft: # Launch plan") && a.includes("Owner: Grace")
     })
     .toBe(true)
@@ -68,7 +84,9 @@ test("strangers can't open someone else's document", async ({ browser }) => {
   const id = await createDocument(owner.page, "Diary")
 
   await stranger.page.goto(`/docs/${id}`)
-  await expect(stranger.page.getByRole("heading", { name: "This document isn't available" })).toBeVisible()
+  await expect(
+    stranger.page.getByRole("heading", { name: "This document isn't available" }),
+  ).toBeVisible()
   const res = await stranger.page.request.get(`/api/docs/${id}/token`)
   expect(res.status()).toBe(404)
 

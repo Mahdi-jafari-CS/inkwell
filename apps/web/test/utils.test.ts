@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { safeNext } from "@/lib/redirect"
-import { stats, timeAgo } from "@/lib/utils"
+import { plainExcerpt, stats, timeAgo } from "@/lib/utils"
 
 describe("timeAgo", () => {
   const now = new Date("2026-06-01T12:00:00Z")
@@ -27,8 +27,28 @@ describe("safeNext", () => {
     expect(safeNext("/docs/abc?x=1")).toBe("/docs/abc?x=1")
   })
   it("blocks open redirects", () => {
-    for (const bad of ["https://evil.com", "//evil.com", "/\\evil.com", "javascript:alert(1)", "", null]) {
+    for (const bad of [
+      "https://evil.com",
+      "//evil.com",
+      "/\\evil.com",
+      "javascript:alert(1)",
+      "",
+      null,
+    ]) {
       expect(safeNext(bad)).toBe("/docs")
     }
+  })
+})
+
+describe("plainExcerpt", () => {
+  it("strips markdown syntax for previews", () => {
+    expect(
+      plainExcerpt(
+        "# Title\n\n- [x] **done** and [a link](https://x.y)\n> quote\n```js\ncode()\n```\nend",
+      ),
+    ).toBe("Title done and a link quote end")
+  })
+  it("truncates long text with an ellipsis", () => {
+    expect(plainExcerpt("word ".repeat(100), 20)).toBe("word word word word…")
   })
 })

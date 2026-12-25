@@ -3,7 +3,14 @@
  *   pnpm --filter @inkwell/web seed
  * Safe to run more than once.
  */
-import { createDb, createDocument, setPublicSlug, storeYDoc, upsertMember, schema } from "@inkwell/db"
+import {
+  createDb,
+  createDocument,
+  setPublicSlug,
+  storeYDoc,
+  upsertMember,
+  schema,
+} from "@inkwell/db"
 import { hashPassword } from "better-auth/crypto"
 import { eq } from "drizzle-orm"
 import { randomUUID } from "node:crypto"
@@ -97,7 +104,9 @@ async function main() {
   await upsertMember(db, sprintId, demo.id, "viewer")
   const changelogId = await doc(demo.id, "Changelog", changelog)
   await setPublicSlug(db, changelogId, "changelog-demo")
-  console.log(`Seeded. Sign in as demo@inkwell.dev or sam@inkwell.dev with password "${DEMO_PASSWORD}".`)
+  console.log(
+    `Seeded. Sign in as demo@inkwell.dev or sam@inkwell.dev with password "${DEMO_PASSWORD}".`,
+  )
 }
 
 main()

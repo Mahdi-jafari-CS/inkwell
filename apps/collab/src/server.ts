@@ -2,7 +2,12 @@ import { Database as DatabaseExtension } from "@hocuspocus/extension-database"
 import { Redis } from "@hocuspocus/extension-redis"
 import { Server, type Extension } from "@hocuspocus/server"
 import { loadYDoc, maybeAutoVersion, ping, storeYDoc, type Database } from "@inkwell/db"
-import { CollabTokenError, verifyCollabToken, YTEXT_FIELD, type CollabClaims } from "@inkwell/shared"
+import {
+  CollabTokenError,
+  verifyCollabToken,
+  YTEXT_FIELD,
+  type CollabClaims,
+} from "@inkwell/shared"
 import type { Logger } from "pino"
 import * as Y from "yjs"
 import { Metrics } from "./metrics"

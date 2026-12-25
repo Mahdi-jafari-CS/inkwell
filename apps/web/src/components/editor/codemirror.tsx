@@ -4,7 +4,13 @@ import { markdown, markdownLanguage } from "@codemirror/lang-markdown"
 import { HighlightStyle, syntaxHighlighting } from "@codemirror/language"
 import { languages } from "@codemirror/language-data"
 import { EditorState } from "@codemirror/state"
-import { drawSelection, EditorView, highlightActiveLine, keymap, placeholder } from "@codemirror/view"
+import {
+  drawSelection,
+  EditorView,
+  highlightActiveLine,
+  keymap,
+  placeholder,
+} from "@codemirror/view"
 import { tags as t } from "@lezer/highlight"
 import { useEffect, useRef } from "react"
 import { yCollab, yUndoManagerKeymap } from "y-codemirror.next"
@@ -38,6 +44,7 @@ const theme = EditorView.theme({
     backgroundColor: "rgba(59, 108, 246, 0.2) !important",
   },
   ".cm-placeholder": { color: "var(--hl-meta)" },
+  ".cm-line": { padding: "0 28px" },
 })
 
 export function CodeMirrorEditor({
@@ -66,10 +73,17 @@ export function CodeMirrorEditor({
           EditorView.lineWrapping,
           drawSelection(),
           highlightActiveLine(),
-          placeholder(editable ? "Start writing… Markdown works: # heading, **bold**, - [ ] task" : "This document is empty."),
+          placeholder(
+            editable
+              ? "Start writing… Markdown works: # heading, **bold**, - [ ] task"
+              : "This document is empty.",
+          ),
           EditorState.readOnly.of(!editable),
           EditorView.editable.of(editable),
-          EditorView.contentAttributes.of({ "aria-label": "Document content", "aria-multiline": "true" }),
+          EditorView.contentAttributes.of({
+            "aria-label": "Document content",
+            "aria-multiline": "true",
+          }),
           theme,
           yCollab(text, awareness, { undoManager }),
         ],

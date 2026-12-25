@@ -14,7 +14,10 @@ export const MarkdownPreview = memo(function MarkdownPreview({ source: live }: {
       data-testid="preview"
     >
       {source.trim() ? (
-        <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[[rehypeSanitize, sanitizeSchema]]}>
+        <ReactMarkdown
+          remarkPlugins={[remarkGfm]}
+          rehypePlugins={[[rehypeSanitize, sanitizeSchema]]}
+        >
           {source}
         </ReactMarkdown>
       ) : (

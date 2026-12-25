@@ -130,7 +130,10 @@ export const documentMembers = pgTable(
     role: memberRole("role").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [primaryKey({ columns: [t.documentId, t.userId] }), index("members_user_idx").on(t.userId)],
+  (t) => [
+    primaryKey({ columns: [t.documentId, t.userId] }),
+    index("members_user_idx").on(t.userId),
+  ],
 )
 
 export const documentVersions = pgTable(

@@ -62,7 +62,9 @@ describe("access control", () => {
     expect(await getRole(db, id, "grace")).toBe("viewer")
     await upsertMember(db, id, "grace", "editor")
     expect(await getRole(db, id, "grace")).toBe("editor")
-    expect((await listMembers(db, id)).map((m) => [m.name, m.role])).toEqual([["Grace Hopper", "editor"]])
+    expect((await listMembers(db, id)).map((m) => [m.name, m.role])).toEqual([
+      ["Grace Hopper", "editor"],
+    ])
     await removeMember(db, id, "grace")
     expect(await getRole(db, id, "grace")).toBeNull()
   })
@@ -145,7 +147,13 @@ describe("versions", () => {
 
   it("trims old automatic versions but keeps manual ones", async () => {
     const { id } = await createDocument(db, "ada")
-    await createVersion(db, { documentId: id, ydoc: ydocWith("m"), contentText: "m", kind: "manual", label: "keep" })
+    await createVersion(db, {
+      documentId: id,
+      ydoc: ydocWith("m"),
+      contentText: "m",
+      kind: "manual",
+      label: "keep",
+    })
     let t = Date.now()
     for (let i = 0; i < MAX_AUTO_VERSIONS + 5; i++) {
       t += AUTO_VERSION_INTERVAL_MS + 1
