@@ -1,0 +1,35 @@
+{
+  "name": "@inkwell/collab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/main.ts",
+    "start": "node dist/main.mjs",
+    "build": "esbuild src/main.ts --bundle --platform=node --format=esm --target=node22 --outfile=dist/main.mjs --sourcemap --banner:js=\"import{createRequire}from'module';const require=createRequire(import.meta.url);\"",
+    "lint": "tsc --noEmit -p .",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.ts"
+  },
+  "dependencies": {
+    "@hocuspocus/extension-database": "^4.11.0",
+    "@hocuspocus/extension-redis": "^4.11.0",
+    "@hocuspocus/server": "^4.11.0",
+    "@inkwell/db": "workspace:*",
+    "@inkwell/shared": "workspace:*",
+    "pino": "^9.0.0",
+    "yjs": "^13.6.33",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@hocuspocus/provider": "^4.11.0",
+    "@types/node": "^24.0.0",
+    "@types/ws": "^8.18.0",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "5.9.3",
+    "vitest": "^5.1.2",
+    "ws": "^8.18.0"
+  }
+}

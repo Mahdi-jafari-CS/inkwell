@@ -352,3 +352,8 @@ export async function getDocumentState(db: Database, documentId: string) {
     .limit(1)
   return rows[0] ?? null
 }
+
+/** Cheap connectivity check for readiness probes. */
+export async function ping(db: Database): Promise<void> {
+  await db.execute(sql`select 1`)
+}
