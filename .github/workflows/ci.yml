@@ -143,7 +143,7 @@ jobs:
       - name: Scan for critical vulnerabilities
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: ghcr.io/${{ github.repository_owner }}/inkwell-${{ matrix.target }}:latest
+          image-ref: ${{ fromJSON(steps.meta.outputs.json).tags[0] }}
           severity: CRITICAL
           ignore-unfixed: true
           exit-code: "1"
